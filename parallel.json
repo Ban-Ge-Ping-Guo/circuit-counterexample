@@ -1,0 +1,9 @@
+{
+  "mode": "resistance",
+  "netlist": "R1 out 0 1k\nR2 out 0 2k",
+  "port": "out",
+  "formula": "1 / (1 / R2 + 1 / R1)",
+  "min": 1,
+  "max": 100,
+  "tol": 0.1
+}

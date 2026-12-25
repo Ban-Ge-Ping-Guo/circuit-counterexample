@@ -1,0 +1,9 @@
+{
+  "mode": "tau",
+  "netlist": "Vin in 0 3\nR1 in out 1k\nR2 out 0 1k\nC1 out 0 100n",
+  "port": "out",
+  "formula": "R1 * C1 / 2",
+  "min": 1,
+  "max": 100,
+  "tol": 0.1
+}

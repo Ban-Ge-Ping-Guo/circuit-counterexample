@@ -1,0 +1,9 @@
+{
+  "mode": "voltage",
+  "netlist": "Vin in 0 6\nR1 in out 1k\nR2 out 0 1k\nR3 in b 1k\nR4 b 0 1k\nR5 out b 470",
+  "port": "out",
+  "formula": "Vin * R2 / (R1 + R2)",
+  "min": 1,
+  "max": 100,
+  "tol": 0.1
+}

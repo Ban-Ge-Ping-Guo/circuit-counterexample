@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circuit Counterexample</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><b aria-hidden="true">≠</b><div><h1>Circuit Counterexample</h1><p class="muted">手算公式与节点分析 · 双路验算</p></div></div>
+  <div class="row"><label class="file">打开 JSON<input id="upload" type="file" accept=".json" hidden></label><button id="snapshot">电路 SVG</button><button id="save" class="primary">保存验算报告</button></div>
+</header>
+<div id="error" role="alert"></div>
+<div class="grid">
+<div class="stack">
+<aside>
+  <h2>电路与手算</h2>
+  <div id="examples" class="fields"><button data-demo="divider">分压陷阱</button><button data-demo="parallel">并联等价</button><button data-demo="bridge">电桥</button><button data-demo="rc">一阶 RC</button></div>
+  <label>计算对象<select id="mode"><option value="voltage">直流电压 · V</option><option value="resistance">对地等效电阻 · Ω</option><option value="tau">一阶时间常数 · s</option></select></label>
+  <label>元件　起点　终点　数值<textarea spellcheck="false" rows="5" id="netlist"></textarea></label>
+  <label>测量节点 · 参考节点固定为 0<input id="port" spellcheck="false"></label>
+  <label>你的公式 · 结果使用国际单位<textarea id="formula" spellcheck="false" rows="2"></textarea></label>
+  <p class="muted">用 * 表示乘法，^ 表示乘方。k 为千，M 为百万，m 为毫。变量名区分大小写。</p>
+  <button class="primary" id="run">按新输入重算</button>
+  <small id="dirty"></small>
+</aside>
+<aside>
+  <h2>搜索范围</h2>
+  <div class="fields"><label>最小变化 %<input id="min" type="number" step="any"></label><label>最大变化 %<input id="max" type="number" step="any"></label></div>
+  <label>允许偏差 · 节点解绝对值的 %<input id="tol" type="number" step="any"></label>
+  <p class="muted">按 1、2、5 倍十进尺度和范围端点递增搜索，每次只改一个元件。算例未定义或越界时跳过并报告。</p>
+</aside>
+</div>
+<div class="stack">
+<section id="stage">
+  <div class="bar"><h2 id="caption">网络拓扑</h2><small>点元件试改 · 实心圆表示连接</small></div>
+  <div id="view" class="view"></div>
+  <div class="notice" id="result" aria-live="polite"></div>
+  <div class="stats"><div><small>公式</small><strong id="prediction"></strong></div><div><small>节点求解</small><strong id="answer"></strong></div><div><small>绝对偏差</small><strong id="difference"></strong></div></div>
+  <div class="bar"><button id="search" class="primary">找最小单项反例</button><button id="double">全部电阻 ×2</button><button id="restore">恢复标称</button></div>
+  <div id="quiz" hidden>
+    <p id="prompt"></p>
+    <div class="row"><button data-guess="1">上升</button><button data-guess="-1">下降</button><button data-guess="0">不变</button><button data-guess="show">揭晓</button></div>
+  </div>
+</section>
+<section>
+  <div class="bar"><h2>单项扰动</h2><span class="mono" id="delta"></span></div>
+  <div class="bar"><select aria-label="要改变的元件" id="part"></select><button id="one">+1%</button><button id="twice">×2</button></div>
+  <input type="range" id="slider" aria-label="元件变化百分比" min="-90" max="100" step="0.1" value="0">
+  <div id="plot"></div>
+  <div class="bar muted"><span class="good">实线　节点解</span><span class="hot">虚线　手算</span><span>横轴　相对标称增减</span></div>
+</section>
+<section>
+  <h2>独立校验</h2>
+  <p id="explain"></p>
+  <div id="nodes" class="wrap"></div>
+  <p class="muted" id="scan"></p>
+</section>
+</div>
+</div>
+<footer>仅处理线性电阻网络和单电容模型。公式是普通数值表达式，不做量纲证明。有限样本全部吻合不能证明表达式恒等。启用新输入后重新开始搜索。</footer>
+</main>
+<script src="model.js"></script>
+<script src="ui.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body></html>
