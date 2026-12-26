@@ -1,5 +1,7 @@
 # Circuit Counterexample
 
+After downloading and extracting the repository, open the [new workspace](studio/index.html) in your browser. Double R2 and compare the formula with the node voltages. The [original interface](index.html) and [architecture diagram](studio/architecture.html) also open locally.
+
 [中文说明](README.zh-CN.md)
 
 ![circuit-counterexample in the browser](docs/preview.jpg)

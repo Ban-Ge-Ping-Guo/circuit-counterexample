@@ -1,5 +1,7 @@
 # Circuit Counterexample · 电路反例
 
+下载并解压完整仓库后，用浏览器在本地打开[新版工作区](studio/index.html)。单独把 R2 调到两倍，对照公式与节点法的结果。也可打开[原版界面](index.html)或在本地查看[架构图](studio/architecture.html)。
+
 [English](README.md)
 
 ![circuit-counterexample in the browser](docs/preview.jpg)

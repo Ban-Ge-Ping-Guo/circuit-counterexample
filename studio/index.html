@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>电路反例搜索</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f8f6ef;--r:#bb3e1d;--ink:#1b282d;--wire:#263a43;--blue:#0859ae;--line:#c8cac3;--muted:#5c6868}
+body,h1,h2,p{margin:0}body{font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper)}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
+button{font-size:14px;white-space:nowrap;padding:7px 12px;cursor:pointer;border:1px solid var(--line)}
+button:hover{background:#e6e7e2}button:focus-visible,input:focus-visible{outline:2px solid var(--blue)}
+header,nav,.row,.options,.ctrl,.twocol,.compare,.edit{display:flex;align-items:center;gap:12px}
+header{height:70px;justify-content:space-between;padding:0 3vw;border-bottom:1px solid var(--line)}
+header h1{font-size:19px;display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;color:var(--r)}
+nav button{border:0;color:var(--muted);padding:5px 10px}
+nav [aria-pressed=true]{color:var(--ink);font-weight:700;box-shadow:0 2px var(--r)}
+main{display:grid;grid-template-columns:56fr 44fr;min-height:calc(100dvh - 70px)}
+#drawing{position:relative;display:flex;flex-direction:column;padding:2.8vh 3.1vw;background-color:#f0efe7;background-image:radial-gradient(#b9bcb679 .8px, transparent .85px);background-size:16px 16px;border-right:1px solid var(--line)}
+.row{justify-content:space-between;flex-wrap:wrap}.over{font:13px Consolas;letter-spacing:1px;color:var(--muted)}
+h2{font:600 clamp(24px,2vw,44px)/1.4 SimSun,serif;margin-top:7px}
+#schematic{flex:1;min-height:305px;position:relative}
+#sch{height:100%;width:100%;position:absolute;inset:0;color:var(--wire);user-select:none}
+#sch path,#sch circle{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square;stroke-linejoin:round}
+#sch .joint{fill:currentColor;stroke:none}
+#sch text{fill:currentColor;font:17px Consolas,'Microsoft YaHei',monospace}
+#sch .part{cursor:ew-resize;touch-action:none;outline:none}
+#sch .part:is(.active,:hover,:focus){color:var(--r)}
+#sch .part .bg{stroke:none;fill:transparent}
+#sch .part:is(.active,:focus,:hover) .bg{fill:#c44a2012;stroke:var(--r);stroke-width:1.25;stroke-dasharray:4 4}
+#sch .sample{fill:var(--blue);font-weight:bold}
+#sch .live{fill:var(--r);font-weight:bold}
+.ctrl{border-top:1px solid #838982;padding:14px 0 6px;flex-wrap:wrap}
+.ctrl b{font:600 22px Consolas;color:var(--r)}
+.ctrl input{background:var(--paper);border:1px solid #8d9694;padding:5px 9px;width:120px;font:bold 18px Consolas}
+.ctrl button{background:var(--paper)}
+.note{font-size:13px;color:var(--muted);line-height:1.65}
+#work{padding:3.5vh 3.1vw;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2.7vh}
+.edit{gap:0;border-bottom:1px solid var(--ink)}
+.edit input{flex:1;width:0;padding:10px 0;font:clamp(16px,1.35vw,24px) Consolas,monospace}
+.edit button{border:0}
+.compare{position:relative;gap:0}
+.metric{flex:1}
+.metric strong{display:block;font:500 clamp(25px,3vw,60px)/1.25 Georgia,SimSun;letter-spacing:-.04em}
+.metric small{font:normal 13px system-ui;letter-spacing:0}
+#actual{color:var(--blue)}
+#prediction{color:var(--r)}
+#delta{color:var(--muted);font-size:14px}
+#verdict{border-block:1px solid var(--line);padding:1em 0}
+#verdict b{font-size:18px}
+#verdict.bad b,#error{color:var(--r)}
+#verdict p{margin-top:.45em;font-size:14px}
+.options{gap:14px;flex-wrap:wrap;margin:.5em 0}
+.options input{padding:3px;border-bottom:1px solid var(--line);width:65px;font-family:Consolas;font-size:16px}
+.options label{font-size:13px}
+#search{background:#1d343b;border:0;color:white;font-weight:600}
+#search:hover{background:var(--blue)}
+#plot{width:100%;height:106px;cursor:crosshair;touch-action:none}
+#fix{color:var(--blue);border:0;text-decoration:underline;padding:0}
+#error:empty,#message:empty{display:none}
+@media(max-width:1020px){header{flex-wrap:wrap;gap:4px;height:auto;padding-block:12px}nav{gap:3px}#work{padding:20px 2vw}#drawing{padding:18px 2vw}.ctrl{gap:5px}.ctrl button{font-size:13px;padding:6px}.metric strong{font-size:27px}.options{gap:8px}}
+@media(max-width:780px){main{display:block}header nav{order:3;width:100%;justify-content:space-between}#drawing{border:0}header h1{font-size:16px}#sch{position:static;height:auto}#schematic{min-height:0}#work{padding:22px 4vw}#drawing{padding:16px 4vw}#sch text{font-size:19px}.over{font-size:11px}.note{font-size:12px}nav button,button{padding:6px;font-size:13px}.ctrl b{font-size:16px}.ctrl input{width:92px}}
+</style></head>
+<body><header><h1><svg class="logo" viewBox="0 0 32 32"><path d="M1 16 H6 L9 8 14 24 19 8 23 24 26 16 H31" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>电路反例搜索</h1>
+<nav><button data-type="divider">分压器</button><button data-type="bridge">电桥</button><button data-type="parallel">并联</button><button data-type="rc">RC 延时</button></nav><div class="row"><button id="report">导出报告 ↓</button><button id="reset">复位</button></div></header>
+<main>
+<section id="drawing"><div class="row"><span class="over" id="case"></span><span id="badge"></span></div><h2 id="title"></h2>
+<div id="schematic"><svg id="sch" viewBox="0 0 660 410" aria-label="电路图，左右拖动元件改变数值"></svg></div>
+<div class="ctrl"><b id="sel"></b><input id="number" aria-label="元件数值，如 2k"><span id="unit"></span><button id="half">÷ 2</button><button id="twice">× 2</button><button id="group">全部电阻 × 2</button><button id="nominal">恢复原值</button></div>
+<p class="note">左右拖动图上的元件，或直接填写数值。支持 k、M、m、u、n、p。</p>
+<div id="error" role="status"></div></section>
+<aside id="work"><section><div class="row"><b>待验证的公式</b><button id="fix"></button></div><div class="edit"><input id="formula" aria-label="待验证的公式" spellcheck="false"><button id="calc">重算 ↵</button></div></section>
+<div><div class="compare"><div class="metric" id="prediction"><span>公式预测</span><strong></strong></div><div class="metric" id="actual"><span id="measure">节点计算</span><strong></strong></div></div><span id="delta"></span></div>
+<div id="verdict"><b></b><p></p></div>
+<div><div class="row"><b id="sweepLabel"></b><small class="note">拖动曲线试值</small></div><canvas id="plot" aria-label="橙红为公式预测，蓝色为电路计算"></canvas>
+<div class="options"><label>容差 <input type="number" min="0" max="50" step="0.1" id="tol" value="0.1"> %</label><label>最小扰动 <input type="number" min="0.01" max="100" step="0.01" id="min" value="1"> %</label><button id="search">找单项反例 →</button></div>
+<p class="note" id="message"></p></div></aside></main>
+<script src="../model.js"></script><script src="examples.js"></script><script src="app.js"></script></body></html>
